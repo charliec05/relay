@@ -14,6 +14,7 @@
   <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#desktop">Desktop</a> &nbsp;·&nbsp;
+  <a href="https://github.com/charliec05/relay/archive/refs/heads/main.zip">Download source</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">User guide</a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -78,6 +79,6 @@ Relay stores chats and workspaces on your computer. Keys entered in key fields s
 
 Run `npm test` for the offline suite. A useful first contribution is a regression test for a provider response, an edge case in scheduling or a reproducible desktop issue.
 
-[Contributor guide](CONTRIBUTING.md) · [Report a bug](https://github.com/charliec05/relay/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/charliec05/relay/issues/new?template=feature.yml) · [Report a security concern privately](https://github.com/charliec05/relay/security/advisories/new)
+[Contributor guide](CONTRIBUTING.md) · [Report a bug](https://github.com/charliec05/relay/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/charliec05/relay/issues/new?template=feature.yml) · [Model compatibility](https://github.com/charliec05/relay/issues/new?template=model-compatibility.md) · [Report a security concern privately](https://github.com/charliec05/relay/security/advisories/new)
 
 Relay is available under the [MIT License](LICENSE). [Third-party notices](THIRD_PARTY.md) cover included libraries and icons.

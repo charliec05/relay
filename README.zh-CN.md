@@ -12,6 +12,7 @@
   <a href="README.md">English</a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
   <a href="#桌面版">桌面版</a> &nbsp;·&nbsp;
+  <a href="https://github.com/charliec05/relay/archive/refs/heads/main.zip">下载源码</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">使用指南</a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">参与贡献</a>
 </p>
@@ -76,6 +77,6 @@ npm run desktop
 
 运行 `npm test` 执行离线测试。欢迎补充模型返回格式的测试、定时任务的边界情况，或提交可以复现的桌面端问题。
 
-[贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/charliec05/relay/issues/new?template=bug.yml) · [建议功能](https://github.com/charliec05/relay/issues/new?template=feature.yml) · [私密报告安全问题](https://github.com/charliec05/relay/security/advisories/new)
+[贡献指南](CONTRIBUTING.md) · [报告问题](https://github.com/charliec05/relay/issues/new?template=bug.yml) · [建议功能](https://github.com/charliec05/relay/issues/new?template=feature.yml) · [模型兼容性](https://github.com/charliec05/relay/issues/new?template=model-compatibility.md) · [私密报告安全问题](https://github.com/charliec05/relay/security/advisories/new)
 
 Relay 自有代码使用 [MIT 许可证](LICENSE)。所含第三方库和图标保留[原有许可声明](THIRD_PARTY.md)。

@@ -2,7 +2,7 @@
 
 Relay lets one person work with several coding agents through a single lead. Keep that path short. For a new feature, [describe the task](https://github.com/charliec05/relay/issues/new?template=feature.yml) and where the current flow gets in the way. A small fix or documentation correction can go straight to a pull request.
 
-If the problem could expose someone’s data or bypass a permission, follow the [security policy](SECURITY.md) before sharing details.
+Please follow the [community guidelines](CODE_OF_CONDUCT.md). If the problem could expose someone’s data or bypass a permission, follow the [security policy](SECURITY.md) before sharing details.
 
 ## Run a development copy
 
