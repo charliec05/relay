@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest a change that makes a task easier in Relay.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing requests](https://github.com/charliec05/relay/issues?q=is%3Aissue%20label%3Aenhancement) first. Use sample data and leave out private prompts and credentials.
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe a specific task and where the current workflow gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would a better workflow look like?
+      description: Walk through the smallest change that would solve the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Any workarounds or tradeoffs?
+      description: Mention extra model calls, permissions, or effects on other agents if relevant.

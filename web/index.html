@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Relay</title>
+  <link rel="icon" href="/relay.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/budgets.css">
+  <link rel="stylesheet" href="/schedules.css">
+</head>
+<body>
+  <div id="shell">
+    <button class="shade" data-do="sidebar" aria-label="Hide sidebar"></button>
+    <aside>
+      <div class="brand"><img src="/relay.svg" width="25" alt="">Relay<span class="space"></span><button data-do="sidebar" class="iconbtn" title="Hide sidebar" data-icon="panel-left"></button></div>
+      <nav>
+        <button data-do="new"><i data-icon="square-pen"></i>New chat<kbd>⌘ N</kbd></button>
+        <button data-do="search"><i data-icon="search"></i>Search chats<kbd>⌘ K</kbd></button>
+        <button data-do="models"><i data-icon="boxes"></i>Models</button>
+        <button data-do="schedules"><i data-icon="clock"></i>Schedules</button>
+        <button data-do="budgets"><i data-icon="activity"></i>Usage &amp; budgets</button>
+      </nav>
+      <div class="caption">Projects<span class="space"></span><button data-do="add-project" title="Add Git project" class="iconbtn" data-icon="folder-plus"></button></div>
+      <div id="tree"></div>
+      <footer>
+        <button id="update-badge" hidden data-do="updates"></button>
+        <button class="desktop-only" data-do="browser"><i data-icon="globe"></i>Open in browser</button>
+        <button data-do="archives"><i data-icon="archive"></i>Archived</button>
+        <button data-do="settings"><i data-icon="settings"></i>Settings</button>
+      </footer>
+    </aside>
+    <main>
+      <header id="top"></header>
+      <section id="view">
+        <div id="messages" tabindex="0"><div class="column" id="feed"></div></div>
+        <div class="column" id="entry">
+          <div id="intro"></div>
+          <div id="compose">
+            <textarea id="prompt" autocomplete="off" rows="2" maxlength="30000" placeholder="Describe a task or ask your lead to involve another agent…" aria-label="Message"></textarea>
+            <div class="tools" id="tools"></div>
+          </div>
+          <div id="options"></div>
+          <div id="suggestions"></div>
+        </div>
+        <div id="back"></div>
+      </section>
+    </main>
+  </div>
+  <div id="menu" hidden></div>
+  <dialog id="dialog"></dialog>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.relay/
+.DS_Store
+node_modules/
+dist/
+*.log
+*.pem
+*.pfx
+*.p12
+.env
+.env.*

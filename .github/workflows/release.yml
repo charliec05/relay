@@ -1,0 +1,148 @@
+name: Draft signed Relay release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RELAY_REPO: ${{ github.repository }}
+  RELAY_UPDATE_PUBLIC_KEY: ${{ vars.RELAY_UPDATE_PUBLIC_KEY }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify release inputs
+        shell: bash
+        run: |
+          node <<'NODE'
+          const { version } = require('./package.json')
+          if (!/^\d+\.\d+\.\d+$/.test(version) || process.env.GITHUB_REF_NAME !== 'v' + version) throw Error('Tag must match the stable package version')
+          const key = require('node:crypto').createPublicKey({
+            key: Buffer.from(process.env.RELAY_UPDATE_PUBLIC_KEY, 'base64'), type: 'spki', format: 'der'
+          })
+          if (key.asymmetricKeyType !== 'ed25519') throw Error('Set RELAY_UPDATE_PUBLIC_KEY')
+          NODE
+      - run: npm ci
+      - name: Run offline tests
+        if: runner.os == 'Linux'
+        run: npm test
+      - name: Sign and notarize Intel and Apple silicon builds
+        if: runner.os == 'macOS'
+        env:
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          test -n "$CSC_LINK" && test -n "$APPLE_ID" && test -n "$APPLE_TEAM_ID" && test -n "$APPLE_APP_SPECIFIC_PASSWORD" || exit 1
+          npm run dist -- --mac dmg zip --x64 --arm64 --publish never --config.forceCodeSigning=true
+          for app in dist/mac*/Relay.app ; do
+            codesign --verify --deep --strict "$app"
+            xcrun stapler validate "$app"
+          done
+      - name: Sign the Windows installer
+        shell: pwsh
+        if: runner.os == 'Windows'
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          RELAY_WIN_PUBLISHER: ${{ secrets.RELAY_WIN_PUBLISHER }}
+        run: |
+          if (!$env:WIN_CSC_LINK -or !$env:RELAY_WIN_PUBLISHER) { throw 'Missing Windows signing credentials' }
+          npm run dist -- --win nsis --x64 --publish never --config.forceCodeSigning=true
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $installer = Get-Item dist/Relay-*-x64.exe
+          $signature = Get-AuthenticodeSignature $installer.FullName
+          if ($signature.Status -ne 'Valid') { throw 'Invalid Authenticode signature' }
+          if ($signature.SignerCertificate.GetNameInfo('SimpleName', $false) -ne $env:RELAY_WIN_PUBLISHER) { throw 'Unexpected publisher' }
+      - name: Build the Linux AppImage
+        if: runner.os == 'Linux'
+        run: npm run dist -- --linux AppImage --x64 --publish never
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: relay-${{ runner.os }}
+          if-no-files-found: error
+          retention-days: 5
+          path: |
+            dist/Relay-*.zip
+            dist/Relay-*.dmg
+            dist/Relay-*.exe
+            dist/Relay-*.AppImage
+            dist/latest*.yml
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --omit=dev --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: relay-*
+          merge-multiple: true
+          path: artifacts
+      - name: Validate and sign update manifests
+        env:
+          RELAY_UPDATE_PRIVATE_KEY: ${{ secrets.RELAY_UPDATE_PRIVATE_KEY }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs')
+          const crypto = require('node:crypto')
+          const assert = require('node:assert/strict')
+          const yaml = require('node:module').createRequire(require.resolve('electron-updater'))('js-yaml')
+          const { manifestBytes } = require('./desktop/updates.cjs')
+          const { version } = require('./package.json')
+          const key = crypto.createPrivateKey({ key: Buffer.from(process.env.RELAY_UPDATE_PRIVATE_KEY, 'base64'), type: 'pkcs8', format: 'der' })
+          assert.equal(crypto.createPublicKey(key).export({ type: 'spki', format: 'der' }).toString('base64'), process.env.RELAY_UPDATE_PUBLIC_KEY)
+          const manifests = { darwin: 'latest-mac.yml', linux: 'latest-linux.yml', win32: 'latest.yml' }
+          const files = ['arm64.dmg', 'arm64.zip', 'x64.dmg', 'x64.zip', 'x64.exe', 'x86_64.AppImage']
+          const expected = [...Object.values(manifests), ...files.map(name => 'Relay-' + version + '-' + name)]
+          assert.deepEqual(fs.readdirSync('artifacts').sort(), expected.sort())
+          for (const [platform, name] of Object.entries(manifests)) {
+            const path = 'artifacts/' + name
+            const info = yaml.load(fs.readFileSync(path, 'utf8'))
+            assert.equal(info.version, version)
+            const signed = manifestBytes(process.env.RELAY_REPO, platform, info)
+            for (const file of info.files) {
+              const bytes = fs.readFileSync('artifacts/' + file.url)
+              assert.equal(crypto.createHash('sha512').update(bytes).digest('base64'), file.sha512)
+              if (file.size != null) assert.equal(bytes.length, file.size)
+            }
+            info.relaySignature = crypto.sign(null, signed, key).toString('base64')
+            fs.writeFileSync(path, yaml.dump(info, { lineWidth: -1 }))
+          }
+          NODE
+      - name: Create draft for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/* --repo "$RELAY_REPO" --verify-tag --draft --generate-notes --title "Relay $GITHUB_REF_NAME"

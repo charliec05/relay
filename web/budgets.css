@@ -1,0 +1,37 @@
+.budget-dialog{width:540px}
+.budget-dialog .budget-line,.budget-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#budget-select{flex:1;min-width:0;font-weight:500}
+.budget-section{padding:18px 0}
+#budget-provider:empty{height:1px}
+#budget-provider>p{margin:14px 0}
+#budget-local{border-top:1px solid var(--line)}
+#budget-local>p{padding:16px 0}
+.budget-section h3{margin:0;font-size:14px;font-weight:600}
+.budget-section p,.budget-section small,#budget-provider>p{font-size:12px;color:#606776;line-height:1.55;white-space:normal;overflow-wrap:anywhere}
+.budget-section p{margin-top:9px}
+.budget-line b{font-weight:500}
+.budget-line span,.budget-line strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.budget-line strong{color:#1469ca;font-weight:600}
+.budget-line span:not(.space){color:#555e6e}
+.budget-meter,.budget-section h3+#budget-live>.budget-line{margin-top:16px;font-size:13px}
+.budget-meter small{display:block;margin-top:5px}
+.budget-meter progress{display:block;width:100%;height:7px;border:none;border-radius:6px;background:#edf0f4;appearance:none;margin:7px 0 0;color:var(--accent)}
+.budget-meter progress::-webkit-progress-bar{background:#edf0f4;border-radius:6px}
+.budget-meter progress::-webkit-progress-value{background:currentColor;border-radius:6px}
+.budget-meter progress::-moz-progress-bar{background:currentColor;border-radius:6px}
+.budget-meter.over progress,.budget-meter.over strong,#budget-error{color:#a64819}
+#budget-edit{margin-top:16px}
+#budget-edit summary{cursor:pointer;color:#1469ca;font-size:13px;font-weight:500}
+#budget-form{margin-top:14px;gap:9px}
+#budget-form p{margin-top:0}
+#budget-error:empty{display:none}
+#budget-error{font-size:13px}
+.budget-foot{border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:540px){
+  .budget-dialog .pad{padding:14px}
+  .budget-dialog .budget-line{row-gap:4px;column-gap:7px}
+  .budget-meter{margin-top:12px}
+  .budget-section .split{gap:9px;flex-direction:row}
+  .budget-section{padding:14px 0}
+  .budget-meter .space{min-width:0}
+}

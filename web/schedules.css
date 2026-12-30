@@ -1,0 +1,36 @@
+dialog.schedules{width:620px}
+.schedules .schedule-line,.schedules .schedule-actions,.schedules .schedule-fields{display:flex;align-items:center;gap:10px;min-width:0}
+.schedules strong{font-weight:580;overflow-wrap:anywhere}
+.schedule-line small{font-variant-numeric:tabular-nums}
+.schedule-empty{display:grid;justify-items:center;gap:7px;margin:44px auto;text-align:center}
+.schedule-empty .ico{color:var(--accent);margin-bottom:6px}
+.schedule-empty strong{font-size:16px}
+.schedule-entry,.schedule-foot{padding-top:16px;border-top:1px solid var(--line);margin-top:16px}
+.schedule-entry>p{margin:6px 0}
+.schedule-run{font-size:13px;color:#505661;overflow-wrap:anywhere}
+.schedule-run button{color:var(--accent);padding:3px 0;white-space:normal;gap:4px}
+.schedule-run.failed,.schedule-run.failed p,.schedule-run.interrupted p{color:#ad4238}
+.schedule-run.running{color:var(--accent)}
+.schedule-history .schedule-run{border-top:1px solid var(--line);padding-top:12px}
+.schedules .schedule-actions{margin-top:10px;flex-wrap:wrap;gap:3px}
+.schedule-actions button{font-size:13px;font-weight:500;padding:7px 10px;gap:5px}
+.schedule-fields .fieldrow,.schedule-fields label{min-width:0}
+.schedule-fields input,.schedule-fields select{height:38px;max-width:100%}
+#schedule-form{gap:14px}
+#schedule-form textarea{min-height:92px}
+#schedule-zone{margin-top:-8px;font-size:12px}
+.schedule-access{display:grid;gap:10px}
+.schedule-access label{line-height:1.45}
+.schedule-access input{flex-shrink:0}
+.schedule-access p{font-size:12px}
+@media(max-width:560px){
+  .schedules .schedule-fields{flex-direction:column;align-items:stretch}
+  .schedules .schedule-fields.timing{flex-direction:row;flex-wrap:wrap}
+  .schedule-fields.timing label{min-width:120px}
+  .schedules .schedule-line{flex-wrap:wrap;gap:7px}
+  .schedule-entry .schedule-line strong{max-width:calc(100% - 28px)}
+  .schedule-entry .schedule-line small{flex-basis:100%}
+  .schedule-actions button{padding:7px 6px}
+  .schedules .schedule-actions{gap:1px}
+  .schedule-actions .space{display:none}
+}
