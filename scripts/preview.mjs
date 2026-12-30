@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { manifestBytes, newer, selectFile, verifyManifest } from '../desktop/preview-manifest.cjs'
@@ -55,6 +55,15 @@ async function sign(dir) {
   writeFileSync(join(dir, sums), checksums(info))
   writeFileSync(join(dir, manifest), JSON.stringify(info, null, 2) + '\n')
   return info
+}
+
+async function verifyFile(path) {
+  const info = verifyManifest(JSON.parse(read(join(feed, manifest))), publicKey)
+  const file = info.files.find(item => item.name === basename(path))
+  check(file, 'Use the original filename for a build listed in this checkout’s signed preview manifest.')
+  const actual = await digest(dirname(path), file.name)
+  check(file.size === actual.size && file.sha256 === actual.sha256, 'Installer mismatch for ' + file.name)
+  console.log('Verified ' + file.name + ' against Relay’s signed preview manifest.')
 }
 
 async function verify(dir) {
@@ -133,8 +142,9 @@ function checkSite() {
 
 async function run(command, directory, ...extra) {
   if (command === 'check-site' && !directory) return checkSite()
+  if (command === 'verify-file' && directory && !extra.length) return verifyFile(resolve(directory))
   check(directory && !extra.length && ['sign', 'verify', 'promote'].includes(command),
-    'Usage: node scripts/preview.mjs sign|verify|promote <installer-dir> or node scripts/preview.mjs check-site')
+    'Usage: node scripts/preview.mjs sign|verify|promote <installer-dir> or node scripts/preview.mjs verify-file <file> or check-site')
   const dir = resolve(directory)
   if (command === 'sign') return sign(dir)
   const local = await verify(dir)
@@ -150,7 +160,7 @@ async function run(command, directory, ...extra) {
 
 try {
   const info = await run(...process.argv.slice(2))
-  console.log(`Relay preview ${info.version} · ${process.argv[2]} complete · ${info.files.length} installers`)
+  if (info) console.log(`Relay preview ${info.version} · ${process.argv[2]} complete · ${info.files.length} installers`)
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "repo": "charliec05/relay",
+  "channel": "preview",
+  "version": "0.2.2",
+  "files": [
+    {
+      "name": "Relay-0.2.2-arm64.AppImage",
+      "size": 127268210,
+      "sha256": "dabde816072623f2f9cf71d77f321d8581c334f6f51730e4a492a401cb2fc062"
+    },
+    {
+      "name": "Relay-0.2.2-arm64.dmg",
+      "size": 119819657,
+      "sha256": "98863b1cdc1646983a1102f981fb0fba52bb45a43f81cb2f5cfca10b61fec278"
+    },
+    {
+      "name": "Relay-0.2.2-arm64.exe",
+      "size": 115688180,
+      "sha256": "56d80e50afd55ae159f479d5c0d2d4d9670638f9323c84228e8ee1274ea64950"
+    },
+    {
+      "name": "Relay-0.2.2-universal.dmg",
+      "size": 224061528,
+      "sha256": "ab4dc2e8ee29a3ced5b0b1aabf3bb2b56fe3f2f35bf58d32961b2ab0d2bbcc93"
+    },
+    {
+      "name": "Relay-0.2.2-x64.dmg",
+      "size": 127500517,
+      "sha256": "ef5a7e97e01d75e292fd5f0f9713a33b8f477bb97041d129036ddea7fde3d0a4"
+    },
+    {
+      "name": "Relay-0.2.2-x64.exe",
+      "size": 121918235,
+      "sha256": "8af9aea43fd79eeb96b1c6f5098ff6542d2ac3fde618c65793699c48a0643fd3"
+    },
+    {
+      "name": "Relay-0.2.2-x86_64.AppImage",
+      "size": 126187586,
+      "sha256": "d463d6e1941520735fe9c11b27d60ebf256a7b7744ce7419859e1df196733dc7"
+    }
+  ],
+  "signature": "4P7UPHwXe/6NiWLHV0otSnCmrx9CnqqZCnKNvk1DLF5VnJrIfbH4xtWpKS/X6VXKE7LZLpk/NPdz43GYK+opDg=="
+}

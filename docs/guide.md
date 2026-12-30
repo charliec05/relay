@@ -90,6 +90,10 @@ Official previews from 0.2.2 onward check for updates 15 seconds after launch an
 
 Reconnect API keys after restarting, especially if scheduled tasks use them.
 
+### Verify the first installer
+
+With Node.js and a trusted copy of the source matching the current download page, run `node scripts/preview.mjs verify-file /path/to/installer` from the project root. Keep the original filename. This checks the project signature and file digest offline. Operating system publisher checks still apply.
+
 ## Build and update the desktop app
 
 Run `npm ci` in the project root, then `npm run desktop` to develop. The following local builds use Electron and electron-builder. Run the command for the target OS on a matching build host. Packages go to `dist/`.

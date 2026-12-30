@@ -67,6 +67,7 @@ detectPlatform().then(id => {
   build.querySelector('small').prepend('Recommended · ')
 }).catch(() => { /* All links are available without browser hints. */ })
 
+$('.note a[href="#updates"]')?.addEventListener('click', () => { $('#updates').open = true })
 const tabs = $$('[role=tab]')
 const summaries = {
   chat: ['Retry policy', 'Pick a lead for each chat. Open a collaborator’s thread to see who asked what.'],

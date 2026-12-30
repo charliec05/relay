@@ -30,6 +30,7 @@ jobs:
       - name: Verify the static site
         run: |
           node --check site/site.js
+          node scripts/preview.mjs check-site
           node --test test/platform.test.mjs test/site.test.mjs
           if [ -n "$(find site -type l -print -quit)" ]; then
             echo "The site must contain only local files and directories."
