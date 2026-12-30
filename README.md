@@ -67,7 +67,9 @@ Custom models need to follow Relay’s structured reply format to request files 
 
 [Choose an installer](https://charliec05.github.io/relay/#download) or take the recommendation for your computer. On a Mac, open the DMG and drag Relay to Applications. On Windows, run the one-click installer for your account. On Linux, allow execution in the AppImage’s properties and open it.
 
-This preview uses manual updates. The Mac app has an ad hoc signature and no Apple notarization. Windows installers are unsigned. If your system blocks installation, use the [web app](#quick-start).
+**Preview updates.** Starting with 0.2.2, official desktop previews check for a signed update 15 seconds after launch and every six hours. Click **Update available** in the sidebar to review the download. You choose when to download and install it. If you use an older preview, install the latest version manually once. [Update instructions](docs/guide.md#desktop-preview-updates)
+
+The Mac preview has an ad hoc signature and no Apple notarization. The Windows installer is unsigned. If your system blocks installation, use the [web app](#quick-start).
 
 Developers can also start the desktop app from a source checkout.
 
@@ -76,7 +78,7 @@ npm ci
 npm run desktop
 ```
 
-Choose **Open in browser** from the desktop menu to use the same chats and schedules in a browser. A standalone `npm start` server has its own profile. Local builds have updates disabled. [Build installers](docs/guide.md#build-and-update-the-desktop-app) · [Signed release workflow](desktop/RELEASE.md)
+Choose **Open in browser** from the desktop menu to use the same chats and schedules in a browser. A standalone `npm start` server has its own profile. Development and default local builds skip update checks. [Build installers](docs/guide.md#build-and-update-the-desktop-app) · [Release channels](desktop/RELEASE.md)
 
 ## What stays local?
 

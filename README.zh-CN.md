@@ -65,7 +65,9 @@ npm start
 
 [下载页面](https://charliec05.github.io/relay/#download)会推荐适合这台电脑的版本，也可以手动选择。Mac 用户打开 DMG，把 Relay 拖到「应用程序」。Windows 用户运行 EXE，即可为当前账户一键安装。Linux 用户在文件属性里允许执行 AppImage 后打开。
 
-预览版需要手动更新。Mac 版只有本地签名，未经 Apple 公证，Windows 安装包尚未签名。如果系统阻止安装，可以[从源码启动网页版](#快速开始)。
+**预览版更新。** 从 0.2.2 起，官方桌面预览版会在启动 15 秒后检查更新，之后每 6 小时检查一次。点击侧栏的 **Update available** 查看新版，由你决定何时下载和安装。Relay 会验证发布清单的签名，并在下载后和安装前核对文件。旧版用户需先手动安装一次最新预览版。[查看更新步骤](docs/guide.md#desktop-preview-updates)
+
+Mac 预览版采用临时签名，未经 Apple 公证。Windows 安装包没有发布者签名。如果系统阻止安装，可以[从源码启动网页版](#快速开始)。
 
 也可以在源码目录运行以下命令启动桌面版。
 
@@ -74,7 +76,7 @@ npm ci
 npm run desktop
 ```
 
-从桌面端选择 **Open in browser**，即可在浏览器中访问同一批对话和定时任务。单独运行 `npm start` 会使用独立的数据目录。本地预览版未启用自动更新。[打包安装程序](docs/guide.md#build-and-update-the-desktop-app) · [签名发布流程](desktop/RELEASE.md)
+从桌面端选择 **Open in browser**，即可在浏览器中访问同一批对话和定时任务。单独运行 `npm start` 会使用独立的数据目录。开发模式和默认本地构建不会联网检查更新。[打包安装程序](docs/guide.md#build-and-update-the-desktop-app) · [发布渠道](desktop/RELEASE.md)
 
 ## 数据与权限
 

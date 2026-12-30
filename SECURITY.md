@@ -13,4 +13,10 @@ Include the Relay version or commit, operating system, web or desktop mode, a mi
 - **Model access.** In Auto mode, invited models can receive conversation context and pass information to one another. File access can send project content to a provider. Use Solo for a single model and review provider settings before sharing sensitive work.
 - **Local execution.** A Git worktree separates edits. It does not isolate a CLI from the operating system. Use trusted projects and review generated changes before running them. Scheduled tasks can run while the window is closed.
 
-See the [release guide](desktop/RELEASE.md) for the desktop update trust model and signing process.
+## Desktop updates
+
+Official desktop previews from 0.2.2 onward fetch the [preview manifest](https://charliec05.github.io/relay/updates/preview.json) over HTTPS 15 seconds after launch and every six hours while running. Choosing **Download update** fetches the installer from GitHub Releases, which may redirect to `release-assets.githubusercontent.com`. These requests expose normal network metadata such as your IP address. Relay sends no model credentials, chat content or workspace files to the update service.
+
+Relay verifies the manifest’s Ed25519 signature using the public key bundled with the app. It checks the installer’s size and SHA-256 digest after download and again before opening or installing it. Both download and installation require your approval. Get the first installer from the [project website](https://charliec05.github.io/relay/#download). The Mac preview is ad hoc signed without Apple notarization. The Windows preview lacks a publisher signature.
+
+The signed stable channel is separate. Development sessions and default local builds skip update checks. See the [release guide](desktop/RELEASE.md) for the signing process.

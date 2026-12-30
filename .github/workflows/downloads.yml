@@ -18,9 +18,9 @@ jobs:
           - { build: windows-arm64, runner: windows-11-arm }
           - { build: linux-x64,     runner: ubuntu-22.04 }
           - { build: linux-arm64,   runner: ubuntu-22.04-arm }
-          - { build: mac-arm64,     runner: macos-latest }
+          - { build: mac-arm64,     runner: macos-15 }
           - { build: mac-x64,       runner: macos-15-intel }
-          - { build: mac,           runner: macos-latest }
+          - { build: mac,           runner: macos-15-intel }
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,12 +70,14 @@ jobs:
           ditto "$RUNNER_TEMP/image/Relay.app" "$RUNNER_TEMP/Relay.app"
           hdiutil detach "$RUNNER_TEMP/image"
           codesign --verify --deep --strict "$RUNNER_TEMP/Relay.app"
-          "$RUNNER_TEMP/Relay.app/Contents/MacOS/Relay" --user-data-dir="$RUNNER_TEMP/profile" --relay-smoke-test | tee smoke.log
+          "$RUNNER_TEMP/Relay.app/Contents/MacOS/Relay" --user-data-dir="$RUNNER_TEMP/profile" --relay-smoke-test --relay-check-preview | tee smoke.log
           grep -Eq 'Relay desktop smoke .*"agentCount":[1-9][0-9]*,"web":true' smoke.log
+          grep -Eq '"updateCheck":"(current|available)"' smoke.log
       - name: Launch the AppImage on a virtual display
         if: runner.os == 'Linux'
         shell: bash
         run: |
           chmod +x "$INSTALLER"
-          xvfb-run -a "./$INSTALLER" --appimage-extract-and-run --user-data-dir="$RUNNER_TEMP/profile" --relay-smoke-test | tee smoke.log
+          xvfb-run -a "./$INSTALLER" --appimage-extract-and-run --user-data-dir="$RUNNER_TEMP/profile" --relay-smoke-test --relay-check-preview | tee smoke.log
           grep -Eq 'Relay desktop smoke .*"agentCount":[1-9][0-9]*,"web":true' smoke.log
+          grep -Eq '"updateCheck":"(current|available)"' smoke.log

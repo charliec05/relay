@@ -2,7 +2,9 @@ const {app,BrowserWindow,dialog,ipcMain,Menu,Tray,nativeImage,shell,session}=req
 const {join,delimiter}=require('node:path')
 const {homedir}=require('node:os')
 const {createUpdates}=require('./updates.cjs')
-const {autoUpdater}=require('electron-updater')
+const {createPreviewUpdates}=require('./preview-updates.cjs')
+const {createDownloader}=require('./preview-download.cjs')
+const {relayPreviewPublicKey,relayPreviewUniversal}=require('../package.json')
 const isMac=process.platform==='darwin'
 let service,url,updates,windowRef,tray,quitting=false,ending=false
 
@@ -88,12 +90,21 @@ async function launch(){
   if(quitting)return
   session.defaultSession.setPermissionRequestHandler((_wc,_permission,callback)=>callback(false))
   session.defaultSession.setPermissionCheckHandler(()=>false)
-  updates=createUpdates({
-    app,autoUpdater,busy:service.isBusy,
+  const updateOptions={
+    app,busy:service.isBusy,
     notify:state=>{
       if(windowRef&&!windowRef.isDestroyed())windowRef.webContents.send('relay:update-state',state)
     }
-  })
+  }
+  if(app.isPackaged && relayPreviewPublicKey){
+    updates=createPreviewUpdates({
+      ...updateOptions,key:relayPreviewPublicKey,universal:relayPreviewUniversal,
+      download:createDownloader(session.fromPartition('relay-preview-downloads',{cache:false})),
+      openPath:file=>shell.openPath(file)
+    })
+  }else{
+    updates=createUpdates({...updateOptions,autoUpdater:require('electron-updater').autoUpdater})
+  }
   handle('updates',command=>command==='state'?updates.state():updates.action(command))
   handle('browser',()=>shell.openExternal(url+'/'))
   handle('pick',async()=>{
@@ -115,7 +126,14 @@ async function launch(){
   }catch{tray=null}
   const actions=[
     {label:'Open in browser',click:()=>shell.openExternal(url+'/')},
-    {label:'Check for updates…',click:()=>{showWindow();updates.action('check').catch(()=>{})}},
+    {label:'Check for updates…',click:()=>{
+      showWindow()
+      const contents=windowRef.webContents
+      const show=()=>contents.send('relay:show-updates')
+      if(contents.isLoadingMainFrame())contents.once('did-finish-load',show)
+      else show()
+      updates.action('check').catch(()=>{})
+    }},
     {type:'separator'},
     ...(isMac?[{role:'hide'},{role:'hideOthers'},{type:'separator'}]:[]),
     {role:'quit'}
@@ -137,6 +155,11 @@ async function launch(){
           const db=await response.json()
           return {status:status.status,agentCount:db.agents.length,web:!!document.querySelector('[data-do="schedules"]')}
         })()`)
+        if(process.argv.includes('--relay-check-preview') && relayPreviewPublicKey){
+          const result=await updates.action('check')
+          state.updateCheck=result.status
+          if(!['current','available'].includes(result.status))process.exitCode=1
+        }
         console.log('Relay desktop smoke',JSON.stringify(state))
         if(!state.web||!state.agentCount)process.exitCode=1
       }catch(error){console.error(error.message);process.exitCode=1}

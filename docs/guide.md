@@ -10,7 +10,7 @@ Start a blank chat without Git or install Git to work on a repository. Plain fol
 
 **Web** · Install Node.js 22.12 or later. Run `npm start` here and open [Relay](http://127.0.0.1:43171). On macOS you can also double-click **启动 Relay.command**. No dependency install is required for the web app. Keep the Terminal window open. Close a browser tab to leave jobs running, press the square button to stop one run or use Control + C in Terminal to stop Relay.
 
-**Desktop** · [Download Relay](https://charliec05.github.io/relay/#download) for your computer. On macOS, open the DMG for your processor and drag Relay to Applications. On Windows, run the per-user installer to install and open Relay. On Linux, make the AppImage executable and open it. Desktop includes its own Node.js runtime. Preview installers lack a verified publisher and may trigger an OS warning. Use the web app if local policy blocks the preview.
+**Desktop** · [Download Relay](https://charliec05.github.io/relay/#download) for your computer. On macOS, open the DMG for your processor and drag Relay to Applications. On Windows, run the per-user installer to install and open Relay. On Linux, make the AppImage executable and open it. Desktop includes its own Node.js runtime. The Mac preview has an ad hoc signature and no Apple notarization. The Windows preview installer is unsigned. Use the web app if your system blocks installation.
 
 The desktop app starts a local server on a private loopback port. Choose **Open in browser** in the Relay menu or the tray to use the same chats, keys, schedules and workspaces in both windows. The separate `npm start` server uses a different profile. There is no cloud sync. Closing the desktop window with active work or enabled schedules keeps Relay running in the tray where available. Use **Quit Relay** to stop the service.
 
@@ -74,6 +74,22 @@ API agents can read filtered text and diffs when file access is enabled. In edit
 
 Relay binds to 127.0.0.1. The standalone web version keeps chats, prompts, usage and configuration in `.relay/state.json` and workspaces in `.relay/workspaces/`. Desktop keeps these under `workspace` in Relay's OS application data folder. API keys entered through the key fields stay in server memory. Never place keys in chat text, model names or URLs. Archive hides a chat and retains its files. For standalone web, `RELAY_PORT` and `RELAY_DATA_DIR` control the port and data directory. Run only one server per directory. Treat the local profile as private and never include it in a distributed build.
 
+## Desktop preview updates
+
+Official previews from 0.2.2 onward check for updates 15 seconds after launch and every six hours while running. If you use an earlier version, [install the latest preview](https://charliec05.github.io/relay/#download) manually once.
+
+1. Click **Update available** in the sidebar or open **Settings → Desktop updates** to check manually.
+2. Choose **Download update**. Relay verifies the [signed release information](../SECURITY.md#desktop-updates) and checks the file after download and again before opening or installing it.
+3. Save drafts and let running tasks finish. If Relay reports a busy task, click the install button again once the task ends.
+
+| Platform | Finish the update |
+| --- | --- |
+| macOS | Choose **Open disk image**. Relay quits. Drag the new app into Applications, replace the previous copy and reopen Relay. |
+| Windows | Choose **Open installer**. Relay quits and the installer updates the app for your account. |
+| Linux | Choose **Restart and install** to replace the running AppImage and relaunch Relay. Keep the executable in a writable folder you own. |
+
+Reconnect API keys after restarting, especially if scheduled tasks use them.
+
 ## Build and update the desktop app
 
 Run `npm ci` in the project root, then `npm run desktop` to develop. The following local builds use Electron and electron-builder. Run the command for the target OS on a matching build host. Packages go to `dist/`.
@@ -84,7 +100,7 @@ npm run dist -- --win nsis --x64 --publish never
 npm run dist -- --linux AppImage --x64 --publish never
 ```
 
-Local previews do not check for updates. To enable signed GitHub releases, follow the [release guide](../desktop/RELEASE.md) and distribute a first signed build. The release workflow creates a draft for review. Running release clients check shortly after launch and every six hours. Use **Settings → Desktop updates** for a manual check, download or restart. Relay checks for active work before installing.
+Development sessions and the default local builds above do not contact an update service. The official preview and signed stable channels are separate. See the [release guide](../desktop/RELEASE.md) for packaging and signing.
 
 ## Tests
 

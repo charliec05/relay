@@ -1,8 +1,108 @@
 # Releasing Relay
 
-Local builds do not contact an update server. To deliver new versions inside Relay, distribute a signed release build first. Existing local builds need a one-time manual install of that version. No repository, credentials or update service ships with this source tree.
+Choose the channel before building. Each installed client follows the channel baked into its package. A local build or a preview from 0.2.1 or earlier needs a one-time manual install to join an update channel.
 
-## Set up the release channel
+| Build | Release tag | How users update |
+| --- | --- | --- |
+| Local development or default `npm run dist` | None | Install manually. No update checks. |
+| [Public preview](#public-preview) with `RELAY_PREVIEW=1` | `preview-X.Y.Z` | Relay checks a signed manifest on GitHub Pages and offers the matching installer from GitHub Releases. |
+| [Stable](#stable-channel) with `RELAY_REPO` | `vX.Y.Z` | A separate GitHub Actions workflow produces signed update manifests and OS-signed Mac and Windows builds. |
+
+Relay checks after 15 seconds and every six hours while running. Users can also open **Settings → Desktop updates**. Download and installation require separate clicks. Running jobs block installation. A normal quit leaves pending updates uninstalled. Save drafts and reconnect in-memory API keys after restarting.
+
+Update checks and downloads contact GitHub infrastructure, which can see network requests such as the IP address and requested files. Relay sends no chat content, project files or model credentials in those requests. Keep local profiles, logs, signing material and build output out of Git.
+
+## Public preview
+
+### Prepare the signing Mac
+
+Use a trusted Mac with Node.js 24, npm, Git, Swift from Xcode Command Line Tools and GitHub CLI authenticated for `charliec05/relay`. Build a reviewed, clean commit already pushed to GitHub. Bump the numeric version in both package files before that commit. Use a higher version for every release, including fixes and rollbacks. Reserve tags beginning with `v` for the stable workflow.
+
+The preview key already exists. [The Swift helper](../scripts/preview-key.swift) reads the private Ed25519 key from the maintainer's login Keychain, under **Relay desktop preview signing key**. It does not sync through iCloud. Maintain a secure, encrypted backup of the signing Mac and verify that the key can be recovered before retiring it. Never export private material into the repository, CI logs or release assets.
+
+The public key in `desktop/preview-public-key.json` is pinned in installed clients. The signing command checks that it matches the Keychain item. If the key is missing or mismatched, stop and recover the original key. Do not run `init` or overwrite the public key for a routine release. Losing this key can require every user to reinstall manually. Only run reviewed code on the signing Mac.
+
+### Build and verify seven installers
+
+Run from the repository root in a fresh checkout. Use the same shell for the following steps. Each build gets a separate output directory to keep the architectures distinct.
+
+```sh
+set -eu
+unset RELAY_REPO RELAY_MAC_UNIVERSAL RELAY_WIN_PUBLISHER
+repo=charliec05/relay
+version=$(node -p "require('./package.json').version")
+commit=$(git rev-parse HEAD)
+test -z "$(git status --porcelain)"
+test ! -e dist
+npm ci
+npm test
+
+RELAY_PREVIEW=1 npm run dist -- --mac dmg --arm64 --x64 --publish never -c.directories.output=dist/mac
+RELAY_PREVIEW=1 RELAY_MAC_UNIVERSAL=1 npm run dist -- --mac dmg --universal --publish never -c.directories.output=dist/universal
+RELAY_PREVIEW=1 npm run dist -- --win nsis --x64 --publish never -c.directories.output=dist/win-x64
+RELAY_PREVIEW=1 npm run dist -- --win nsis --arm64 --publish never -c.directories.output=dist/win-arm64
+RELAY_PREVIEW=1 npm run dist -- --linux AppImage --x64 --arm64 --publish never -c.directories.output=dist/linux
+
+mkdir dist/preview
+cp dist/mac/*.dmg dist/universal/*.dmg dist/win-x64/*.exe dist/win-arm64/*.exe dist/linux/*.AppImage dist/preview/
+node scripts/preview.mjs sign dist/preview
+node scripts/preview.mjs verify dist/preview
+```
+
+Only the universal Mac build gets `RELAY_MAC_UNIVERSAL=1`. It must request a universal DMG on future upgrades, whichever processor is running. [The preview tool](../scripts/preview.mjs) signs the repository, channel, version and all seven filenames, sizes and SHA-256 digests. Verification checks the signature, checksum list and installer bytes. Rebuild and sign again if any installer changes before publication.
+
+### Review and publish the prerelease
+
+Upload only the seven installers and the two generated metadata files. The release tag must point to the reviewed source commit.
+
+```sh
+gh release create "preview-$version" --repo "$repo" --target "$commit" \
+  --prerelease --draft --title "Relay $version preview" --generate-notes \
+  dist/preview/*.dmg dist/preview/*.exe dist/preview/*.AppImage \
+  dist/preview/SHA256SUMS.txt dist/preview/preview.json
+```
+
+Review all nine assets, the source commit, release notes and platform warnings. Test the installers on clean machines. Publishing makes the downloads public. The existing preview clients continue to use the previously promoted feed until the website deploys.
+
+```sh
+gh release edit "preview-$version" --repo "$repo" --draft=false --prerelease
+```
+
+### Promote the verified downloads
+
+Run promotion against the same local files. It rechecks the signed data and compares all nine published filenames, URLs, sizes and digests with GitHub's public API. It also refuses to move the site to an older version. If GitHub is still processing the assets, wait and retry. Investigate any persistent mismatch before proceeding.
+
+```sh
+node scripts/preview.mjs promote dist/preview
+node scripts/preview.mjs check-site
+node --test test/platform.test.mjs test/site.test.mjs
+git diff -- site/index.html site/updates/preview.json desktop/SHA256SUMS.txt
+```
+
+Review the [download page](https://charliec05.github.io/relay/#download) links, sizes and signing notes. To preview the local page, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory site` in a second terminal. Commit the page, signed feed and pinned checksums together. Use the normal review process if branch protection requires a pull request.
+
+```sh
+git add site/index.html site/updates/preview.json desktop/SHA256SUMS.txt
+git diff --cached --stat
+git commit -m "Promote Relay $version preview"
+git push origin HEAD:main
+```
+
+Wait for **Publish website** on `main`. Check the [public feed](https://charliec05.github.io/relay/updates/preview.json) and downloads while signed out. Run **Test published installers** from Actions on `main`. Each job downloads one installer, checks its pinned digest and tests startup. Test at least one upgrade from a previous preview, including the restart and retained profile. Clean-run checks do not verify every OS warning or an in-place upgrade.
+
+### Preview trust and platform limits
+
+The preview signature authenticates each update against the key in the installed client. Obtain the first installer through a trusted source. The manifest does not establish a verified publisher with Apple or Microsoft.
+
+- **macOS** uses an ad hoc signature without Apple notarization. Relay opens the verified DMG and quits. The user copies Relay into Applications.
+- **Windows** uses an unsigned, per-user NSIS installer. Relay opens the verified installer and quits. Security policy or SmartScreen may block it.
+- **Linux** replaces a writable, executable type-2 AppImage in place and schedules a restart. The file and its directory must belong to the user and disallow writes by others. Symlinks and hard-linked targets are rejected. The filesystem must support hard links and atomic rename. If the relaunch helper fails to start, Relay attempts to restore the old file. A failure after shutdown can require manual recovery.
+
+If a platform blocks the preview, offer the local web app. Keep OS protections enabled.
+
+## Stable channel
+
+### Set up the release channel
 
 1. Put the Relay project at the root of a public GitHub repository you control. Include the lockfile and `.github/workflows/release.yml`. Keep `.relay`, credentials, signing files and build output out of Git.
 2. Protect version tags and restrict who can modify workflows. Create a GitHub Actions environment named `release`. Limit it to approved tags and require a reviewer where possible. Only approve trusted commits, since signing jobs run the code at the tag.
@@ -33,7 +133,7 @@ openssl pkcs8 -topk8 -nocrypt -in relay-signing.pem -outform DER | openssl base6
 
 The workflow derives `RELAY_REPO` from the repository running it. The desktop app reads this value and the public key from packaged metadata. It needs no GitHub token. Hardware-backed or cloud signing services require different runner and signing configuration than the PFX example.
 
-## Build, review and publish
+### Build, review and publish
 
 1. Bump the stable `X.Y.Z` version in `package.json` and the lockfile together. Commit the change. Push a matching `vX.Y.Z` tag on the reviewed commit.
 2. GitHub Actions runs offline tests on Linux and builds all three platforms with direct publishing disabled. It checks the installer hashes, signs the three manifests and creates a **draft**. The workflow never publishes the draft automatically.
@@ -46,17 +146,7 @@ The workflow derives `RELAY_REPO` from the repository running it. The desktop ap
 | Windows | x64 NSIS installer and `latest.yml` |
 | Linux | x86_64 AppImage and `latest-linux.yml` |
 
-## Website downloads
-
-The [download page](https://charliec05.github.io/relay/#download) links to a specific public release so prereleases and signed updates stay separate. After publishing a new desktop build, update the tag, version, filenames, rounded sizes in MiB, checksums link and signing notes in `site/index.html`. Check that every supported architecture has a public asset. If the platform list changes, update `site/platform.js` and the website tests as well.
-
-Preview the page with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`. Run `node --test test/platform.test.mjs test/site.test.mjs`. Pushing website changes to main deploys only the contents of `site/` to GitHub Pages. Verify downloads while signed out.
-
-For the preview channel, commit the local build’s `desktop/SHA256SUMS.txt` alongside the links. Run **Test published installers** from Actions on main. Each temporary machine downloads its own build without credentials, verifies the pinned digest and checks startup. Windows runs the normal one-click setup. macOS checks the bundle after copying it from its DMG. Linux uses a virtual display and the AppImage extraction option so the runner does not need FUSE. Test browser warnings, publisher identity and desktop integration separately on end-user systems.
-
-## Update behavior and limits
-
-Relay checks after 15 seconds and every six hours while running. The desktop menu also offers a manual check. Download and installation require separate user actions. Installation waits for running tasks to finish and requires another click if a task is active. Normal quit does not install a pending update.
+### Stable update behavior and limits
 
 The update client accepts only newer stable releases from its packaged GitHub source. The signed data binds the repository, platform, version, filenames, sizes when provided and SHA-512 digests. Relay verifies the downloaded file against the signed digest and checks it again before asking the updater to restart. The client uses full installers. Release notes and arbitrary URLs from the renderer cannot select an installer.
 
