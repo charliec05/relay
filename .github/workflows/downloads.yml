@@ -1,0 +1,81 @@
+name: Test published installers
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  download:
+    if: github.ref == 'refs/heads/main'
+    name: Install ${{ matrix.build }}
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { build: windows-x64,   runner: windows-latest }
+          - { build: windows-arm64, runner: windows-11-arm }
+          - { build: linux-x64,     runner: ubuntu-22.04 }
+          - { build: linux-arm64,   runner: ubuntu-22.04-arm }
+          - { build: mac-arm64,     runner: macos-latest }
+          - { build: mac-x64,       runner: macos-15-intel }
+          - { build: mac,           runner: macos-latest }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the linked file and check its digest against the repository
+        shell: bash
+        env:
+          BUILD: ${{ matrix.build }}
+        run: |
+          url=$(sed -n "s|.*data-build=\"$BUILD\".*href=\"\\([^\"]*\\)\".*|\\1|p" site/index.html)
+          [[ "$url" == https://github.com/charliec05/relay/releases/download/* ]]
+          file=${url##*/}
+          echo "Checking $file"
+          curl -fsSL --retry 3 "$url" -o "$file"
+          awk -v file="$file" '$2 == file' desktop/SHA256SUMS.txt > expected.txt
+          test -s expected.txt
+          if [ "$RUNNER_OS" = macOS ]; then
+            shasum -a 256 -c expected.txt
+          else
+            sha256sum -c expected.txt
+          fi
+          echo "INSTALLER=$file" >> "$GITHUB_ENV"
+      - name: Check per-user setup and automatic launch
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Start-Process -FilePath ".\$env:INSTALLER" -PassThru
+          if (!$setup.WaitForExit(120000) -or $setup.ExitCode -ne 0) {
+            throw "One-click installer failed or timed out"
+          }
+          for ($i = 0; $i -lt 60; $i++) {
+            $app = Get-Process -Name Relay -ErrorAction SilentlyContinue |
+              Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -like "$env:LOCALAPPDATA\*" }
+            if ($app) {
+              $app | Select-Object Path, MainWindowTitle
+              exit 0
+            }
+            Start-Sleep -Seconds 1
+          }
+          throw "The installer did not open a Relay window in the user profile"
+      - name: Copy the app from its disk image and launch it
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          hdiutil attach "$INSTALLER" -nobrowse -readonly -mountpoint "$RUNNER_TEMP/image"
+          ditto "$RUNNER_TEMP/image/Relay.app" "$RUNNER_TEMP/Relay.app"
+          hdiutil detach "$RUNNER_TEMP/image"
+          codesign --verify --deep --strict "$RUNNER_TEMP/Relay.app"
+          "$RUNNER_TEMP/Relay.app/Contents/MacOS/Relay" --user-data-dir="$RUNNER_TEMP/profile" --relay-smoke-test | tee smoke.log
+          grep -Eq 'Relay desktop smoke .*"agentCount":[1-9][0-9]*,"web":true' smoke.log
+      - name: Launch the AppImage on a virtual display
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          chmod +x "$INSTALLER"
+          xvfb-run -a "./$INSTALLER" --appimage-extract-and-run --user-data-dir="$RUNNER_TEMP/profile" --relay-smoke-test | tee smoke.log
+          grep -Eq 'Relay desktop smoke .*"agentCount":[1-9][0-9]*,"web":true' smoke.log

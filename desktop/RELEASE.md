@@ -52,6 +52,8 @@ The [download page](https://charliec05.github.io/relay/#download) links to a spe
 
 Preview the page with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`. Run `node --test test/platform.test.mjs test/site.test.mjs`. Pushing website changes to main deploys only the contents of `site/` to GitHub Pages. Verify downloads while signed out.
 
+For the preview channel, commit the local build’s `desktop/SHA256SUMS.txt` alongside the links. Run **Test published installers** from Actions on main. Each temporary machine downloads its own build without credentials, verifies the pinned digest and checks startup. Windows runs the normal one-click setup. macOS checks the bundle after copying it from its DMG. Linux uses a virtual display and the AppImage extraction option so the runner does not need FUSE. Test browser warnings, publisher identity and desktop integration separately on end-user systems.
+
 ## Update behavior and limits
 
 Relay checks after 15 seconds and every six hours while running. The desktop menu also offers a manual check. Download and installation require separate user actions. Installation waits for running tasks to finish and requires another click if a task is active. Normal quit does not install a pending update.
