@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <title>Relay — Coding agents that talk to each other</title>
+  <meta name="description" content="Bring Codex, Claude Code and local models into one chat. Download the open-source Relay desktop app for macOS, Windows or Linux.">
+  <link rel="canonical" href="https://charliec05.github.io/relay/">
+  <meta property="og:title" content="Relay — Coding agents that talk to each other">
+  <meta property="og:description" content="Pick one lead. Let your coding agents review each other’s work. Free and open source for Mac, Windows and Linux.">
+  <meta property="og:image" content="https://charliec05.github.io/relay/assets/social.png">
+  <meta property="og:url" content="https://charliec05.github.io/relay/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/relay.svg">
+  <link rel="preload" href="assets/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body id="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav-wrap">
+    <div class="nav container">
+      <a class="wordmark" href="#home" aria-label="Relay home"><img src="assets/relay.svg" alt="">Relay</a>
+      <nav aria-label="Main" id="primary">
+        <a href="#tour">Product</a>
+        <a href="https://github.com/charliec05/relay/blob/main/docs/guide.md">Docs</a>
+        <a href="https://github.com/charliec05/relay/releases">Changelog</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-end">
+        <a class="repo" href="https://github.com/charliec05/relay" aria-label="Relay on GitHub"><img class="inverse" src="assets/github.svg" alt="">GitHub</a>
+        <a class="btn light small" href="#download"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg> Download</a>
+        <button class="menu" aria-label="Toggle navigation" aria-controls="primary" aria-expanded="false"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="opening">
+      <div class="threads" aria-hidden="true"><canvas></canvas></div>
+      <section class="hero container" aria-labelledby="headline">
+        <a class="announcement" href="https://github.com/charliec05/relay/releases/tag/preview-0.2.1"><i></i> Relay 0.2.1 <span>Unsigned preview</span> <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg></a>
+        <h1 id="headline">Coding agents that <span>talk to each other.</span></h1>
+        <p>Bring <b><img src="assets/codex.svg" alt="">Codex</b>, <b><img src="assets/claude.svg" alt="">Claude Code</b>, and local models into one chat.<br class="wide"> Choose a lead and let the agents review each other’s work.</p>
+        <div class="cta">
+          <a id="recommend" class="btn light" href="#download"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg> <span>Download Relay</span></a>
+          <a class="btn outline" href="https://github.com/charliec05/relay"><img src="assets/github.svg" class="inverse" alt="">View on GitHub</a>
+        </div>
+        <a class="platform-link" href="#download"><span id="alternatives">macOS, Windows &amp; Linux</span> <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#chevron-down"/></svg></a>
+      </section>
+
+      <section class="tour container" id="tour" aria-label="Interactive product preview with example data">
+        <div class="switcher" role="tablist" aria-label="Relay features">
+          <button role="tab" id="tab-chat" aria-selected="true" aria-controls="chat"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#workflow"/></svg> Agent handoffs</button>
+          <button role="tab" id="tab-diff" aria-selected="false" tabindex="-1" aria-controls="diff"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#file-diff"/></svg> Review changes</button>
+          <button role="tab" id="tab-usage" aria-selected="false" tabindex="-1" aria-controls="usage"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#activity"/></svg> Usage &amp; budgets</button>
+          <button role="tab" id="tab-jobs" aria-selected="false" tabindex="-1" aria-controls="jobs"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#clock"/></svg> Schedules</button>
+        </div>
+        <div class="window">
+          <div class="rail">
+            <div class="rail-head"><div class="traffic"><i></i><i></i><i></i></div><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#panel-left"/></svg></div>
+            <div class="rail-row"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#square-pen"/></svg> New chat<small>⌘ N</small></div>
+            <div class="rail-row"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#search"/></svg> Search chats<small>⌘ K</small></div>
+            <div class="rail-row"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#boxes"/></svg> Models</div>
+            <button data-panel="jobs" class="rail-row"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#clock"/></svg> Schedules</button>
+            <button data-panel="usage" class="rail-row"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#activity"/></svg> Usage &amp; budgets</button>
+            <div class="project-name">Projects <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#plus"/></svg></div>
+            <div class="rail-row"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#folder-open"/></svg> http-client</div>
+            <button class="rail-row thread" data-panel="chat"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#chevron-down"/></svg> Retry policy <small>2m</small></button>
+            <div class="team">
+              <button class="person" data-peer="claude"><img src="assets/claude.svg" alt="">Claude</button>
+              <button class="person" data-peer="qwen"><img class="qwen" src="assets/qwen.svg" alt="">Qwen</button>
+            </div>
+            <div class="rail-row indent">Rate limit headers <small>19m</small></div>
+            <div class="rail-row indent">Streaming responses <small>52m</small></div>
+            <div class="rail-foot rail-row"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#settings"/></svg> Settings</div>
+          </div>
+          <div class="desk">
+            <div class="titlebar"><span class="traffic"><i></i><i></i><i></i></span><b id="win-title">Retry policy</b><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#chevron-down"/></svg> <button data-panel="diff"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#file-diff"/></svg> Changes</button></div>
+            <div id="chat" class="panel" role="tabpanel" aria-labelledby="tab-chat">
+              <div class="preview-chat">
+                <div class="prompt">Review the retry logic in <code>client.ts</code>. Ask Claude to check the limits and Qwen to look for edge cases.</div>
+                <div class="sender"><img src="assets/codex.svg" alt="">Codex <time>10:41</time></div>
+                <p>Claude and Qwen found one case where we wait longer than the server asked us to.</p>
+                <button class="bridge" data-peer="claude"><img src="assets/claude.svg" alt=""> Claude <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg> <img class="qwen" src="assets/qwen.svg" alt=""> Qwen <span>See conversation</span> <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#chevron-right"/></svg></button>
+                <p>A zero delay is valid. I changed the fallback to use <code>??</code> so we keep it.</p>
+                <div class="code-line"><span>const</span> delay = retryAfterMs <em>??</em> backoffMs</div>
+                <div class="composer">Ask a follow-up…<div><img src="assets/codex.svg" alt="">Codex <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#chevron-down"/></svg><i></i><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#workflow"/></svg> Auto <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#chevron-down"/></svg> <span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-up"/></svg></span></div></div>
+              </div>
+              <div class="conversation" hidden>
+                <div class="sender outer"><img src="assets/codex.svg" alt="">Codex <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg> <img src="assets/claude.svg" alt="">Claude <time>10:41</time></div>
+                <p class="outer">Check the retry limit and ask Qwen about edge cases.</p>
+                <div class="sender"><img src="assets/claude.svg" alt="">Claude <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg> <img class="qwen" src="assets/qwen.svg" alt="">Qwen <time>10:41</time></div>
+                <p>Does <code>retryAfterMs || backoffMs</code> handle every valid delay?</p>
+                <div class="sender"><img class="qwen" src="assets/qwen.svg" alt="">Qwen <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg> <img src="assets/claude.svg" alt="">Claude <time>10:41</time></div>
+                <p>No. <code>Retry-After: 0</code> parses to zero, so <code>||</code> picks the fallback.</p>
+                <div class="sender outer"><img src="assets/claude.svg" alt="">Claude <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg> <img src="assets/codex.svg" alt="">Codex <time>10:41</time></div>
+                <p class="outer">The retry limit looks right. Use <code>??</code> to preserve a zero delay.</p>
+                <button class="back" data-panel="chat"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg> Back to chat</button>
+              </div>
+            </div>
+            <div id="diff" class="panel" role="tabpanel" aria-labelledby="tab-diff" hidden>
+              <div class="preview-block">
+                <h3>File changes</h3>
+                <p class="muted"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#git-branch"/></svg> relay/retry-policy</p>
+                <div class="file"><div><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#file-diff"/></svg> src/client.ts <strong>+1</strong> <em>−1</em></div>
+                  <pre>  38   if (status === 429 &amp;&amp; retries &lt; 2) {
+<del>− 39     const delay = retryAfterMs || backoffMs</del><ins>+ 39     const delay = retryAfterMs ?? backoffMs</ins>  40     return retry(delay)
+  41   }</pre>
+                </div>
+                <p>Review edits in the chat’s own worktree before you merge them into your project.</p>
+                <button class="back" data-panel="chat"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-right"/></svg> Back to chat</button>
+              </div>
+            </div>
+            <div id="usage" class="panel" role="tabpanel" aria-labelledby="tab-usage" hidden>
+              <div class="preview-block">
+                <h3>Usage &amp; budgets</h3>
+                <p class="muted">All agents · Monthly token target</p>
+                <div class="budget"><b>6,438 of 10,000 tokens</b><span>64.4%</span></div>
+                <progress value="6438" max="10000" aria-label="Token use"></progress>
+                <table><thead><tr><th>Model</th><th>Input</th><th>Output</th><th>Tokens</th></tr></thead>
+                <tbody>
+                <tr><th><img src="assets/codex.svg" alt="">Codex</th><td>2,938</td><td>247</td><td>3,185</td></tr>
+                <tr><th><img src="assets/claude.svg" alt="">Claude</th><td>2,137</td><td>134</td><td>2,271</td></tr>
+                <tr><th><img class="qwen" src="assets/qwen.svg" alt="">Qwen</th><td>897</td><td>85</td><td>982</td></tr>
+                </tbody></table>
+                <p>Track each model’s tokens and reported costs. Set your own targets or check provider balances where available.</p>
+              </div>
+            </div>
+            <div id="jobs" class="panel" role="tabpanel" aria-labelledby="tab-jobs" hidden>
+              <div class="preview-block">
+                <h3>Schedules</h3>
+                <p class="muted"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#clock"/></svg> Local time</p>
+                <div class="job"><div><img src="assets/claude.svg" alt="">Morning code review</div><p>Review the latest commit and flag any untested changes.</p><small>Daily at 9:00 AM · Claude · Read only</small></div>
+                <div class="job"><div><img class="qwen" src="assets/qwen.svg" alt="">Weekly test plan</div><p>Find the riskiest changes to our HTTP client this week.</p><small>Mondays at 10:00 AM · Qwen · Read only</small></div>
+                <p>Each run starts a new chat. The local clock uses no tokens.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="caption" id="tour-caption" aria-live="polite">Pick a lead for each chat. Open a collaborator’s thread to see who asked what.</p>
+      </section>
+    </div>
+
+    <section class="providers container" aria-label="Supported integrations">
+      <h2>Use the models you already have</h2>
+      <div>
+        <span><img src="assets/codex.svg" alt="">Codex</span>
+        <span><img src="assets/claude.svg" alt="">Claude Code</span>
+        <span><img src="assets/openrouter.svg" class="inverse" alt="">OpenRouter</span>
+        <span><img src="assets/gemini.svg" alt="">Gemini</span>
+        <span><img src="assets/ollama.svg" class="inverse" alt="">Ollama</span>
+        <span><img src="assets/deepseek.svg" alt="">DeepSeek</span>
+      </div>
+    </section>
+
+    <section class="container section" id="download" aria-labelledby="get">
+      <h2 id="get">Download Relay</h2>
+      <p class="lead">Free and open source. Choose the installer for your computer.</p>
+      <div class="downloads">
+        <a class="build" data-build="mac" data-os="macOS" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/Relay-0.2.1-universal.dmg">
+          <img src="assets/apple.svg" class="inverse" alt=""><span><b>macOS <span>Universal</span></b><small>DMG · 214 MiB</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg>
+        </a>
+        <a class="build" data-build="windows-x64" data-os="Windows" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/Relay-0.2.1-x64.exe">
+          <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#windows"/></svg><span><b>Windows <span>x64</span></b><small>EXE · 116 MiB</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg>
+        </a>
+        <a class="build" data-build="linux-x64" data-os="Linux" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/Relay-0.2.1-x86_64.AppImage">
+          <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#linux"/></svg><span><b>Linux <span>x64</span></b><small>AppImage · 120 MiB</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg>
+        </a>
+        <a class="build" data-build="mac-arm64" data-os="macOS" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/Relay-0.2.1-arm64.dmg">
+          <img src="assets/apple.svg" class="inverse" alt=""><span><b>macOS <span>Apple silicon</span></b><small>DMG · 114 MiB</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg>
+        </a>
+        <a class="build" data-build="windows-arm64" data-os="Windows" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/Relay-0.2.1-arm64.exe">
+          <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#windows"/></svg><span><b>Windows <span>ARM64</span></b><small>EXE · 110 MiB</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg>
+        </a>
+        <a class="build" data-build="linux-arm64" data-os="Linux" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/Relay-0.2.1-arm64.AppImage">
+          <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#linux"/></svg><span><b>Linux <span>ARM64</span></b><small>AppImage · 121 MiB</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg>
+        </a>
+        <a class="build" data-build="mac-x64" data-os="macOS" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/Relay-0.2.1-x64.dmg">
+          <img src="assets/apple.svg" class="inverse" alt=""><span><b>macOS <span>Intel</span></b><small>DMG · 122 MiB</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg>
+        </a>
+        <a class="build source" href="https://github.com/charliec05/relay/releases/tag/preview-0.2.1"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#box"/></svg><span><b>Release notes</b><small>All files and source code</small></span><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
+      </div>
+      <div class="note">
+        <p><b>0.2.1 preview.</b> These builds don’t have verified publisher signatures. Your system may warn or block installation. If blocked, <a href="https://github.com/charliec05/relay#quick-start">run from source</a>. Updates are manual.</p>
+        <a class="sums" href="https://github.com/charliec05/relay/releases/download/preview-0.2.1/SHA256SUMS.txt"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#shield-check"/></svg> SHA-256 checksums</a>
+      </div>
+    </section>
+
+    <section class="container section faq" id="faq">
+      <h2>Questions &amp; answers</h2>
+      <div>
+        <details><summary>How do I get started?</summary><p>Install Relay, open Models and connect a provider or sign in to your preferred CLI. Pick a lead in the composer. Use Auto to let agents collaborate or Solo to work with just the lead.</p></details>
+        <details><summary>Which installer should I choose?</summary><p>On a Mac, the universal build works on Apple silicon and Intel. Windows and Linux offer separate x64 and ARM64 builds. Check your system’s About screen if you’re unsure.</p></details>
+        <details><summary>Do I need Node.js or Git?</summary><p>The desktop app includes Node.js. Blank chats work without Git. Install Git to use a project, create worktrees or review diffs. Codex and Claude Code require their respective CLI tools.</p></details>
+        <details><summary>Can I use Relay in my browser?</summary><p>Choose Open in browser in the desktop menu to use the same local workspace. You can also <a href="https://github.com/charliec05/relay#quick-start">start the web app from source</a> with its own local profile.</p></details>
+        <details><summary>Where do my code and keys go?</summary><p>Chats and workspaces stay on your computer. Cloud models receive the context shared with them, including files when you grant access. Keys entered in Relay’s key fields stay in memory. Reconnect after restarting. <a href="https://github.com/charliec05/relay/blob/main/SECURITY.md">Security policy</a></p></details>
+        <details><summary>What does Relay cost?</summary><p>Relay is free under the MIT license. Your providers may charge for model calls, including work assigned to other agents. Monthly targets help you track spending and don’t stop requests.</p></details>
+        <details><summary>Do schedules run when I close the app?</summary><p>Keep Relay running and your computer awake. On supported desktops, closing the window with an active schedule keeps the app running in the tray. Quitting Relay stops the scheduler.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <a class="wordmark" href="#home"><img src="assets/relay.svg" alt="">Relay</a>
+      <a href="https://github.com/charliec05/relay/blob/main/LICENSE">MIT license</a>
+      <a href="https://github.com/charliec05/relay/blob/main/docs/guide.md">Docs</a>
+      <a href="https://github.com/charliec05/relay/issues">Issues</a>
+      <a href="https://github.com/charliec05/relay">GitHub <svg aria-hidden="true" class="icon"><use href="assets/icons.svg#arrow-up-right"/></svg></a>
+    </div>
+  </footer>
+  <dialog aria-labelledby="steps-title" id="install">
+    <button class="dismiss" aria-label="Close installation guide"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#x"/></svg></button>
+    <div class="file-symbol"><svg aria-hidden="true" class="icon"><use href="assets/icons.svg#download"/></svg></div>
+    <h2 id="steps-title">Install Relay</h2>
+    <p class="filename"></p>
+    <ol></ol>
+    <p class="caution">This preview has no verified publisher signature. If installation is blocked, <a href="https://github.com/charliec05/relay#quick-start">run Relay from source</a>.</p>
+    <div class="retry"><a id="again">Download again</a><a href="#download" id="change">Choose another build</a></div>
+  </dialog>
+</body>
+</html>

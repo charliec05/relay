@@ -12,8 +12,9 @@
 </p>
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
+  <a href="https://charliec05.github.io/relay/">Website</a> &nbsp;·&nbsp;
+  <a href="https://charliec05.github.io/relay/#download"><strong>Download Relay</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
-  <a href="#desktop">Desktop</a> &nbsp;·&nbsp;
   <a href="https://github.com/charliec05/relay/archive/refs/heads/main.zip">Download source</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">User guide</a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -29,7 +30,9 @@
 
 ## Quick start
 
-Install [Node.js](https://nodejs.org/) 22.12+ and [Git](https://git-scm.com/). The web app runs directly from the checkout.
+**Desktop** · [Download for macOS, Windows or Linux](https://charliec05.github.io/relay/#download). The preview includes Node.js. See [installation and signing details](#desktop).
+
+**Web** · Install [Node.js](https://nodejs.org/) 22.12+ and [Git](https://git-scm.com/). The web app runs directly from the checkout.
 
 ```sh
 git clone https://github.com/charliec05/relay.git
@@ -62,7 +65,11 @@ Custom models need to follow Relay’s structured reply format to request files 
 
 ## Desktop
 
-Build the Electron preview for **macOS, Windows or Linux** from this repository.
+[Choose an installer](https://charliec05.github.io/relay/#download) or take the recommendation for your computer. On a Mac, open the DMG and drag Relay to Applications. On Windows, run the one-click installer for your account. On Linux, allow execution in the AppImage’s properties and open it.
+
+This preview uses manual updates. The Mac app has an ad hoc signature and no Apple notarization. Windows installers are unsigned. If your system blocks installation, use the [web app](#quick-start).
+
+Developers can also start the desktop app from a source checkout.
 
 ```sh
 npm ci

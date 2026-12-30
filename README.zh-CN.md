@@ -10,8 +10,9 @@
 </p>
 <p align="center">
   <a href="README.md">English</a> &nbsp;·&nbsp;
+  <a href="https://charliec05.github.io/relay/">官网</a> &nbsp;·&nbsp;
+  <a href="https://charliec05.github.io/relay/#download"><strong>下载桌面版</strong></a> &nbsp;·&nbsp;
   <a href="#快速开始">快速开始</a> &nbsp;·&nbsp;
-  <a href="#桌面版">桌面版</a> &nbsp;·&nbsp;
   <a href="https://github.com/charliec05/relay/archive/refs/heads/main.zip">下载源码</a> &nbsp;·&nbsp;
   <a href="docs/guide.md">使用指南</a> &nbsp;·&nbsp;
   <a href="CONTRIBUTING.md">参与贡献</a>
@@ -27,7 +28,9 @@
 
 ## 快速开始
 
-安装 [Node.js](https://nodejs.org/) 22.12 或更高版本以及 [Git](https://git-scm.com/)。网页版无需安装额外依赖。
+**桌面版** · [下载 macOS、Windows 或 Linux 安装包](https://charliec05.github.io/relay/#download)。预览版已内置 Node.js。[查看安装和签名说明](#桌面版)
+
+**网页版** · 安装 [Node.js](https://nodejs.org/) 22.12 或更高版本以及 [Git](https://git-scm.com/)。网页版无需安装额外依赖。
 
 ```sh
 git clone https://github.com/charliec05/relay.git
@@ -60,7 +63,11 @@ npm start
 
 ## 桌面版
 
-macOS、Windows 和 Linux 可从源码启动 Electron 预览版。
+[下载页面](https://charliec05.github.io/relay/#download)会推荐适合这台电脑的版本，也可以手动选择。Mac 用户打开 DMG，把 Relay 拖到「应用程序」。Windows 用户运行 EXE，即可为当前账户一键安装。Linux 用户在文件属性里允许执行 AppImage 后打开。
+
+预览版需要手动更新。Mac 版只有本地签名，未经 Apple 公证，Windows 安装包尚未签名。如果系统阻止安装，可以[从源码启动网页版](#快速开始)。
+
+也可以在源码目录运行以下命令启动桌面版。
 
 ```sh
 npm ci

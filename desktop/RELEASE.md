@@ -46,6 +46,12 @@ The workflow derives `RELAY_REPO` from the repository running it. The desktop ap
 | Windows | x64 NSIS installer and `latest.yml` |
 | Linux | x86_64 AppImage and `latest-linux.yml` |
 
+## Website downloads
+
+The [download page](https://charliec05.github.io/relay/#download) links to a specific public release so prereleases and signed updates stay separate. After publishing a new desktop build, update the tag, version, filenames, rounded sizes in MiB, checksums link and signing notes in `site/index.html`. Check that every supported architecture has a public asset. If the platform list changes, update `site/platform.js` and the website tests as well.
+
+Preview the page with `python3 -m http.server 8080 --bind 127.0.0.1 --directory site`. Run `node --test test/platform.test.mjs test/site.test.mjs`. Pushing website changes to main deploys only the contents of `site/` to GitHub Pages. Verify downloads while signed out.
+
 ## Update behavior and limits
 
 Relay checks after 15 seconds and every six hours while running. The desktop menu also offers a manual check. Download and installation require separate user actions. Installation waits for running tasks to finish and requires another click if a task is active. Normal quit does not install a pending update.

@@ -10,7 +10,7 @@ Start a blank chat without Git or install Git to work on a repository. Plain fol
 
 **Web** · Install Node.js 22.12 or later. Run `npm start` here and open [Relay](http://127.0.0.1:43171). On macOS you can also double-click **启动 Relay.command**. No dependency install is required for the web app. Keep the Terminal window open. Close a browser tab to leave jobs running, press the square button to stop one run or use Control + C in Terminal to stop Relay.
 
-**Desktop** · On macOS, open the DMG for your processor and drag Relay to Applications. On Windows, run the per-user installer to install and open Relay. On Linux, make the AppImage executable and open it. Desktop includes its own Node.js runtime. Local preview builds lack a verified publisher and may trigger an OS warning. Use the web app if local policy blocks the preview.
+**Desktop** · [Download Relay](https://charliec05.github.io/relay/#download) for your computer. On macOS, open the DMG for your processor and drag Relay to Applications. On Windows, run the per-user installer to install and open Relay. On Linux, make the AppImage executable and open it. Desktop includes its own Node.js runtime. Preview installers lack a verified publisher and may trigger an OS warning. Use the web app if local policy blocks the preview.
 
 The desktop app starts a local server on a private loopback port. Choose **Open in browser** in the Relay menu or the tray to use the same chats, keys, schedules and workspaces in both windows. The separate `npm start` server uses a different profile. There is no cloud sync. Closing the desktop window with active work or enabled schedules keeps Relay running in the tray where available. Use **Quit Relay** to stop the service.
 
