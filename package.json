@@ -2,17 +2,24 @@
   "name": "relay-agents-local",
   "productName": "Relay",
   "desktopName": "relay.desktop",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A shared workspace for AI coding agents.",
   "author": "Relay contributors",
-  "repository": {"type": "git", "url": "git+https://github.com/charliec05/relay.git"},
-  "homepage": "https://github.com/charliec05/relay#readme",
-  "bugs": {"url": "https://github.com/charliec05/relay/issues"},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/charliec05/relay.git"
+  },
+  "homepage": "https://charliec05.github.io/relay/",
+  "bugs": {
+    "url": "https://github.com/charliec05/relay/issues"
+  },
   "private": true,
   "license": "MIT",
   "main": "desktop/main.cjs",
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "demo": "node examples/demo.mjs",
     "start": "node server/main.mjs",
@@ -20,6 +27,11 @@
     "dist": "electron-builder --config desktop/build.cjs",
     "test": "node --test test/*.test.mjs"
   },
-  "dependencies": {"electron-updater": "6.8.11"},
-  "devDependencies": {"electron": "45.8.3", "electron-builder": "26.18.0"}
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  }
 }

@@ -23,7 +23,7 @@ module.exports={
     ...(publisher?{publisherName:publisher}:{}),
     ...(local?{signExecutable:false}:{})
   },
-  nsis:{oneClick:false,perMachine:false,allowToChangeInstallationDirectory:true,deleteAppDataOnUninstall:false},
+  nsis:{oneClick:true,perMachine:false,runAfterFinish:true,deleteAppDataOnUninstall:false},
   linux:{
     target:['AppImage'],executableName:'relay',syncDesktopName:true,category:'Development',icon:'desktop/icon.png',
     maintainer:'Relay',synopsis:'A shared workspace for coding agents'

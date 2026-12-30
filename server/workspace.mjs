@@ -2,13 +2,47 @@ import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, mkdir, open, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises'
-import { basename, dirname, isAbsolute, join, resolve, sep } from 'node:path'
+import { basename, delimiter, dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 
 const run = promisify(execFile)
 const MAX_BYTES = 128 * 1024
 const MAX_DIFF = 128_000
 const MAX_FILES = 100
+
+class GitUnavailable extends Error {}
+
+async function unconfiguredAppleGit(cwd) {
+  if (process.platform !== 'darwin') return false
+  // Calling Apple's Git stub on a fresh Mac would open the developer tools installer.
+  for (const dir of (process.env.PATH ?? '/usr/bin:/bin').split(delimiter)) {
+    const file = resolve(cwd, dir, 'git')
+    if (file === '/usr/bin/git') {
+      try {
+        await run('/usr/bin/xcode-select', ['-p'], { timeout: 3000, env: { ...process.env, LC_ALL: 'C' } })
+      } catch (error) {
+        return /unable to get active developer directory|no active developer directory/i.test(error.stderr)
+      }
+      return false
+    }
+    if (await lstat(file).catch(() => null)) return false
+  }
+  return false
+}
+
+async function missingGit(cwd) {
+  // ENOENT can also mean a missing cwd or an installed Git with a broken interpreter.
+  if (!(await lstat(cwd).catch(missing))?.isDirectory()) return false
+  const windows = process.platform === 'win32'
+  const dirs = (process.env.PATH ?? '/usr/bin:/bin').split(delimiter)
+  if (windows) dirs.unshift(cwd)
+  for (const dir of dirs) {
+    for (const name of windows ? ['git.exe', 'git.com', 'git'] : ['git']) {
+      if (await lstat(resolve(cwd, dir, name)).catch(missing)) return false
+    }
+  }
+  return true
+}
 
 async function git(cwd, args, partial = false) {
   const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')))
@@ -24,6 +58,9 @@ async function git(cwd, args, partial = false) {
   } catch (error) {
     if (partial && error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
       return { text: error.stdout.toString('utf8'), truncated: true }
+    }
+    if (error.code === 'ENOENT' && error.path === 'git' && await missingGit(cwd)) {
+      throw new GitUnavailable('Install Git to use a project or review Git changes.')
     }
     if (error.code === 'ENOENT') throw new Error('Check that Git is installed and the workspace folder exists.')
     throw error
@@ -51,7 +88,8 @@ export async function createWorkspace({ dir, project = '' }) {
       const root = (await git(project, ['rev-parse', '--show-toplevel'])).text.trimEnd()
       if (await realpath(root) !== project) throw new Error()
       base = (await git(project, ['rev-parse', '--verify', 'HEAD^{commit}'])).text.trim()
-    } catch {
+    } catch (error) {
+      if (error instanceof GitUnavailable) throw error
       throw new Error('Choose the root of a Git repository with at least one commit.')
     }
     if (cwd === project || cwd.startsWith(project + sep)) throw new Error('Choose a workspace folder outside the original project.')
@@ -61,7 +99,13 @@ export async function createWorkspace({ dir, project = '' }) {
     return { cwd, project, branch, base }
   }
   if (!existing) await mkdir(cwd, { recursive: true, mode: 0o700 })
-  await git(cwd, ['init', '--quiet', '-b', 'main'])
+  try {
+    if (await unconfiguredAppleGit(cwd)) throw new GitUnavailable('No active Apple developer tools.')
+    await git(cwd, ['init', '--quiet', '-b', 'main'])
+  } catch (error) {
+    if (!(error instanceof GitUnavailable) || (await readdir(cwd)).length) throw error
+    return { cwd, project: '', branch: 'Local folder (no Git)', base: null, plain: true }
+  }
   await git(cwd, ['-c', 'user.name=Relay', '-c', 'user.email=relay@localhost', 'commit',
     '--no-gpg-sign', '--allow-empty', '-q', '-m', 'Start Relay workspace'])
   const base = (await git(cwd, ['rev-parse', '--verify', 'HEAD'])).text.trim()
@@ -85,11 +129,15 @@ function allowed(path) {
     && !privateName.test(part))
 }
 
-async function rootOf({ cwd }) {
+async function rootOf({ cwd, project, base, plain }) {
   if (!isAbsolute(cwd) || await realpath(cwd) !== cwd || !(await lstat(cwd)).isDirectory()) {
     throw new Error('The workspace folder has changed.')
   }
   const dotGit = await lstat(join(cwd, '.git')).catch(missing)
+  if (plain) {
+    if (project !== '' || base !== null || dotGit) throw new Error('The local workspace has changed.')
+    return cwd
+  }
   if (!dotGit?.isFile() && !dotGit?.isDirectory()) throw new Error('The Git metadata for this workspace has changed.')
   return cwd
 }
@@ -114,7 +162,16 @@ async function target(cwd, path, create = false) {
   return { file, stat }
 }
 
-async function checkVisible(cwd, path) {
+async function checkVisible({ cwd, plain }, path) {
+  if (plain) {
+    // Without Git we cannot evaluate ignore rules. Block the whole affected subtree.
+    let dir = cwd
+    for (const part of path.split('/')) {
+      if (await lstat(join(dir, '.gitignore')).catch(missing)) throw new Error('Git is required to verify ignore rules.')
+      dir = join(dir, part)
+    }
+    return
+  }
   try {
     await git(cwd, ['check-ignore', '-q', '--', path])
   } catch (error) {
@@ -147,7 +204,7 @@ export async function readFiles(workspace, paths) {
   for (const path of paths) {
     try {
       const { file } = await target(cwd, path)
-      await checkVisible(cwd, path)
+      await checkVisible(workspace, path)
       result += '\n--- ' + path + ' ---\n' + await readText(file) + '\n'
     } catch {
       result += '\n[Could not read ' + (allowed(path) ? path : 'restricted path') + ']\n'
@@ -176,7 +233,7 @@ export async function applyFiles(workspace, files) {
       }
     }
     names.add(key)
-    await checkVisible(cwd, path)
+    await checkVisible(workspace, path)
     if (stat) await readText(file)
   }
 
@@ -234,6 +291,9 @@ function newPatch(path, text) {
 
 export async function inspectWorkspace(workspace) {
   const cwd = await rootOf(workspace)
+  if (workspace.plain) {
+    return { files: [], diff: 'Git was unavailable when this chat started. Open the folder to review files.', truncated: false }
+  }
   if (!/^(?:[\da-f]{40}|[\da-f]{64})$/i.test(workspace.base)) throw new Error('Invalid base commit.')
   const [changed, others] = await Promise.all([
     git(cwd, ['diff', '--no-renames', '--no-ext-diff', '--no-textconv', '--no-color',
@@ -276,6 +336,7 @@ export async function inspectWorkspace(workspace) {
 
 export async function readContext(workspace) {
   const cwd = await rootOf(workspace)
+  if (workspace.plain) return 'Local folder without Git. Request files by name. Automatic listings and diffs are unavailable.'
   const [index, review] = await Promise.all([
     git(cwd, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], true),
     inspectWorkspace(workspace)
